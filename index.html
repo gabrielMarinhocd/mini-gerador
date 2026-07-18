@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Gerador de Roteiro</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="bg-light">
+    <div class="container mt-5">
+      <div class="row justify-content-center">
+        <div class="col-md-8">
+          <div class="card shadow">
+            <div class="card-header">
+              <h3 class="mb-0">📝 Mini Gerador de Roteiro</h3>
+            </div>
+
+            <div class="card-body">
+              <p class="text-muted">
+                Preencha os campos abaixo para gerar um mini roteiro de vendas.
+              </p>
+
+              <form id="formulario">
+                <div class="mb-3">
+                  <label for="nomeOferta" class="form-label">
+                    Nome da oferta
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="nomeOferta"
+                    placeholder="Ex.: Curso Completo de Java"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="resultado" class="form-label">
+                    Resultado prometido
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="resultado"
+                    placeholder="Ex.: Aprender Java do zero e conquistar sua primeira vaga"
+                    required
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="publico" class="form-label"> Público </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="publico"
+                    placeholder="Ex.: Iniciantes em programação"
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  class="btn btn-primary w-100"
+                  id="btnGerar"
+                >
+                  Gerar roteiro
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card mt-4 shadow">
+            <div class="card-header">Texto Gerado</div>
+
+            <div class="card-body">
+              <div
+                id="roteiro"
+                class="border rounded bg-white p-3"
+                style="min-height: 120px; white-space: pre-line"
+              >
+                O roteiro aparecerá aqui.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const formulario = document.querySelector("#formulario");
+      const roteiro = document.querySelector("#roteiro");
+      const botao = document.querySelector("#btnGerar");
+
+      formulario.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const dados = {
+          nomeOferta: document.querySelector("#nomeOferta").value.trim(),
+          resultado: document.querySelector("#resultado").value.trim(),
+          publico: document.querySelector("#publico").value.trim(),
+        };
+
+        roteiro.innerText = "Gerando roteiro...";
+        botao.disabled = true;
+
+        try {
+          const resposta = await fetch("/gerar", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(dados),
+          });
+
+          const json = await resposta.json();
+
+          if (!resposta.ok) {
+            throw new Error(json.erro || "Erro ao gerar o roteiro.");
+          }
+
+          roteiro.innerText = json.roteiro;
+        } catch (erro) {
+          roteiro.innerText = erro.message;
+        } finally {
+          botao.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
